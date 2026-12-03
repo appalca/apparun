@@ -50,6 +50,7 @@ class ScenarioComparisonDynamicOutputPanel(DynamicOutputPanel):
             scenario_scores = self.get_results(
                 self._state["scenario_parameters"], impact_model, lca_data
             )
+            scenario_scores = scenario_scores[scenario_scores["method"] == self.y]
             fig = self.result.get_figure(scenario_scores)
             st.plotly_chart(fig)
         if entry_data["action"] == ACTION_CLEAR:
