@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 from pydantic import BaseModel
 
 from apparun.impact_model import ImpactModel
+from apparun.tree_node import NodeScores
 
 RESULTS = {}
 
@@ -388,12 +389,25 @@ class ScenarioComparisonResult(ImpactModelResult):
     by_property: Optional[str] = None
 
     def get_table(self) -> pd.DataFrame:
-        results = {
-            scenario_name: self.impact_model.get_nodes_scores(
-                **scenario_params, by_property=self.by_property
-            )
-            for scenario_name, scenario_params in self.scenarios_parameters.items()
-        }
+        if self.by_property is not None:
+            results = {
+                scenario_name: self.impact_model.get_nodes_scores(
+                    **scenario_params, by_property=self.by_property
+                )
+                for scenario_name, scenario_params in self.scenarios_parameters.items()
+            }
+        else:
+            results = {
+                scenario_name: [
+                    NodeScores(
+                        name=self.impact_model.tree.name,
+                        properties=self.impact_model.tree.properties,
+                        parent="",
+                        lcia_scores=self.impact_model.get_scores(**scenario_params),
+                    )
+                ]
+                for scenario_name, scenario_params in self.scenarios_parameters.items()
+            }
         results = {
             scenario_name: pd.concat(
                 [node_data.to_unpivoted_df() for node_data in scenario_results]
