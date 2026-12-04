@@ -18,7 +18,6 @@ class ScenarioComparisonDynamicOutputPanel(DynamicOutputPanel):
     type: Literal["scenario_comparison_dynamic_output_panel"]
     result: Optional[ImpactModelResult] = None
     y: str
-    hue: str
     by_property: Optional[str] = None
 
     def __init__(self, **args):
